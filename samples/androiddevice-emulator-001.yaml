@@ -1,0 +1,25 @@
+apiVersion: devicefarm.ai/v1alpha1
+kind: AndroidDevice
+metadata:
+  name: emulator-001
+  namespace: device-farm-m3
+spec:
+  runtime: external-adbd
+  image: alpine:3.20
+  adbPort: 5555
+  sidecarPort: 15555
+  expose:
+    type: LoadBalancer
+    port: 25556
+    host: 192.168.219.127
+    externalPort: 5555
+  upstream:
+    host: host.minikube.internal
+    port: 15555
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi

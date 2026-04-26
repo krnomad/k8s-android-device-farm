@@ -1,0 +1,734 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Android Device Farm API",
+    "version": "0.1.0",
+    "description": "Production-facing API for provisioning Android emulator endpoints through AndroidDevice custom resources."
+  },
+  "servers": [
+    {
+      "url": "https://device-farm.internal.example.com",
+      "description": "Production internal endpoint"
+    },
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "Local M5 development endpoint"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/healthz": {
+      "get": {
+        "operationId": "healthz",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Process is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/readyz": {
+      "get": {
+        "operationId": "readyz",
+        "responses": {
+          "200": {
+            "description": "Backend can reach Kubernetes API and required CRD exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/runtime-profiles": {
+      "get": {
+        "operationId": "listRuntimeProfiles",
+        "responses": {
+          "200": {
+            "description": "Available runtime profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "profiles"
+                  ],
+                  "properties": {
+                    "profiles": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RuntimeProfile"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/emulator-images": {
+      "get": {
+        "operationId": "listEmulatorImages",
+        "summary": "List allowlisted emulator images",
+        "parameters": [
+          {
+            "name": "runtime",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Allowlisted emulator images",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmulatorImageList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/devices": {
+      "post": {
+        "operationId": "createDevice",
+        "summary": "Create an Android device endpoint",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDeviceRequest"
+              },
+              "examples": {
+                "productionQemu": {
+                  "$ref": "#/components/examples/CreateProductionQemu"
+                },
+                "localExternalAdbd": {
+                  "$ref": "#/components/examples/CreateLocalExternalAdbd"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Device provisioning accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listDevices",
+        "summary": "List Android device endpoints visible to the caller",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Owner"
+          },
+          {
+            "$ref": "#/components/parameters/Phase"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Device list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}": {
+      "get": {
+        "operationId": "getDevice",
+        "summary": "Get one Android device endpoint",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteDevice",
+        "summary": "Release an Android device endpoint",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Release accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/actions/recreate": {
+      "post": {
+        "operationId": "recreateDevice",
+        "summary": "Delete generated runtime resources and recreate the same logical device",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Recreate accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/actions/reset": {
+      "post": {
+        "operationId": "resetDevice",
+        "summary": "Request an in-place runtime reset when the runtime supports it",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeviceId"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Reset accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "parameters": {
+      "DeviceId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        }
+      },
+      "Owner": {
+        "name": "owner",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Phase": {
+        "name": "phase",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/DevicePhase"
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Error response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "examples": {
+      "CreateProductionQemu": {
+        "value": {
+          "profile": "pixel_2_api_35",
+          "image": "INTERNAL_REGISTRY/android-emulator:api35-pixel2",
+          "ttlSeconds": 3600,
+          "expose": {
+            "adb": true,
+            "webrtc": false
+          },
+          "resources": {
+            "cpu": "2",
+            "memory": "4Gi"
+          },
+          "metadata": {
+            "owner": "qa-team",
+            "jobId": "ci-12345"
+          }
+        }
+      },
+      "CreateLocalExternalAdbd": {
+        "value": {
+          "profile": "mac_host_emulator",
+          "image": "alpine:3.20",
+          "ttlSeconds": 3600,
+          "expose": {
+            "adb": true,
+            "webrtc": false
+          },
+          "metadata": {
+            "owner": "local-poc",
+            "jobId": "manual-m4"
+          }
+        }
+      }
+    },
+    "schemas": {
+      "CreateDeviceRequest": {
+        "type": "object",
+        "required": [
+          "profile"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "type": "string",
+            "description": "Allowlisted runtime profile name resolved server-side."
+          },
+          "runtime": {
+            "type": "string",
+            "enum": [
+              "qemu",
+              "cuttlefish",
+              "external-adbd"
+            ],
+            "description": "Optional override for local PoC or admin-only requests. Normal clients should use profile."
+          },
+          "image": {
+            "type": "string",
+            "description": "Allowlisted emulator image selected by the user."
+          },
+          "ttlSeconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 86400,
+            "default": 3600
+          },
+          "expose": {
+            "$ref": "#/components/schemas/ExposeOptions"
+          },
+          "resources": {
+            "$ref": "#/components/schemas/ResourceRequest"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ExposeOptions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "adb": {
+            "type": "boolean",
+            "default": true
+          },
+          "webrtc": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "ResourceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cpu": {
+            "type": "string",
+            "description": "Kubernetes CPU quantity, for example 2 or 500m."
+          },
+          "memory": {
+            "type": "string",
+            "description": "Kubernetes memory quantity, for example 4Gi."
+          }
+        }
+      },
+      "Device": {
+        "type": "object",
+        "required": [
+          "id",
+          "phase",
+          "runtime",
+          "profile",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/DevicePhase"
+          },
+          "runtime": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "adb": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdbEndpoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "podName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            }
+          }
+        }
+      },
+      "DeviceList": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Device"
+            }
+          }
+        }
+      },
+      "DevicePhase": {
+        "type": "string",
+        "enum": [
+          "Requested",
+          "Provisioning",
+          "Ready",
+          "Releasing",
+          "Released",
+          "ProvisioningFailed",
+          "RuntimeFailed",
+          "Expired",
+          "Unknown"
+        ]
+      },
+      "AdbEndpoint": {
+        "type": "object",
+        "required": [
+          "host",
+          "port",
+          "serial",
+          "connect"
+        ],
+        "properties": {
+          "host": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "serial": {
+            "type": "string"
+          },
+          "connect": {
+            "type": "string"
+          }
+        }
+      },
+      "Condition": {
+        "type": "object",
+        "required": [
+          "type",
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "True",
+              "False",
+              "Unknown"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "lastTransitionTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RuntimeProfile": {
+        "type": "object",
+        "required": [
+          "name",
+          "runtime",
+          "adbPort",
+          "sidecarPort"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "runtime": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "adbPort": {
+            "type": "integer"
+          },
+          "sidecarPort": {
+            "type": "integer"
+          },
+          "defaultResources": {
+            "$ref": "#/components/schemas/ResourceRequest"
+          }
+        }
+      },
+      "EmulatorImageList": {
+        "type": "object",
+        "required": [
+          "images"
+        ],
+        "properties": {
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmulatorImage"
+            }
+          }
+        }
+      },
+      "EmulatorImage": {
+        "type": "object",
+        "required": [
+          "name",
+          "image",
+          "runtime"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "runtime": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Error"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_ARGUMENT",
+              "UNAUTHENTICATED",
+              "PERMISSION_DENIED",
+              "NOT_FOUND",
+              "CONFLICT",
+              "RESOURCE_EXHAUSTED",
+              "PROVISIONING_FAILED",
+              "RUNTIME_UNHEALTHY",
+              "INTERNAL"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - target:
+      version: v1
+      kind: Service
+      name: android-emulator-001
+      namespace: device-farm-m2
+    path: patch-service-local-port.yaml

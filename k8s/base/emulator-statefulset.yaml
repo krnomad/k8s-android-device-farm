@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: android-emulator-001
+  namespace: device-farm-m2
+  labels:
+    app: android-emulator
+    device-farm.ai/device-id: android-emulator-001
+spec:
+  serviceName: android-emulator-001-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      app: android-emulator
+      device-farm.ai/device-id: android-emulator-001
+  template:
+    metadata:
+      labels:
+        app: android-emulator
+        device-farm.ai/device-id: android-emulator-001
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: emulator
+          image: alpine/socat:1.8.0.1
+          args:
+            - -d
+            - -d
+            - TCP-LISTEN:5555,fork,reuseaddr,bind=127.0.0.1
+            - EXEC:/bin/cat
+          ports:
+            - name: adbd-local
+              containerPort: 5555
+        - name: adb-sidecar
+          image: alpine/socat:1.8.0.1
+          args:
+            - -d
+            - -d
+            - TCP-LISTEN:15555,fork,reuseaddr,bind=0.0.0.0
+            - TCP:127.0.0.1:5555
+          ports:
+            - name: adb-proxy
+              containerPort: 15555
+          readinessProbe:
+            tcpSocket:
+              port: adb-proxy
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: adb-proxy
+            initialDelaySeconds: 10
+            periodSeconds: 10

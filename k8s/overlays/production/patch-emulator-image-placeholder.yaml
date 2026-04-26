@@ -1,0 +1,12 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: android-emulator-001
+  namespace: device-farm-m2
+spec:
+  template:
+    spec:
+      containers:
+        - name: emulator
+          image: INTERNAL_REGISTRY/android-emulator:TAG
+          args: null

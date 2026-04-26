@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "RESOURCE_EXHAUSTED",
+    "message": "No capacity for requested runtime profile",
+    "details": {
+      "profile": "pixel_2_api_35",
+      "runtime": "qemu"
+    }
+  }
+}

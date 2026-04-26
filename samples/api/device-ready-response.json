@@ -1,0 +1,25 @@
+{
+  "id": "emulator-001",
+  "phase": "Ready",
+  "runtime": "qemu",
+  "profile": "pixel_2_api_35",
+  "adb": {
+    "host": "192.168.100.55",
+    "port": 5555,
+    "serial": "192.168.100.55:5555",
+    "connect": "adb connect 192.168.100.55:5555"
+  },
+  "serviceName": "emulator-001",
+  "podName": "emulator-001-0",
+  "createdAt": "2026-04-26T08:33:00+09:00",
+  "expiresAt": "2026-04-26T09:33:00+09:00",
+  "conditions": [
+    {
+      "type": "Ready",
+      "status": "True",
+      "reason": "AdbReachable",
+      "message": "ADB endpoint passed readiness check",
+      "lastTransitionTime": "2026-04-26T08:34:12+09:00"
+    }
+  ]
+}

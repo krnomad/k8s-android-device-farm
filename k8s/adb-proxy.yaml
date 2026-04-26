@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adb-proxy
+  namespace: device-farm-poc
+  labels:
+    app: adb-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: adb-proxy
+  template:
+    metadata:
+      labels:
+        app: adb-proxy
+    spec:
+      containers:
+        - name: socat
+          image: alpine/socat:1.8.0.1
+          args:
+            - -d
+            - -d
+            - TCP-LISTEN:5555,fork,reuseaddr,bind=0.0.0.0
+            - TCP:host.minikube.internal:15555
+          ports:
+            - name: adbd
+              containerPort: 5555
+          readinessProbe:
+            tcpSocket:
+              port: adbd
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: adbd
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: adb-proxy-lb
+  namespace: device-farm-poc
+spec:
+  type: LoadBalancer
+  selector:
+    app: adb-proxy
+  ports:
+    - name: adbd
+      protocol: TCP
+      port: 25555
+      targetPort: 5555

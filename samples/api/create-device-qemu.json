@@ -1,0 +1,17 @@
+{
+  "profile": "pixel_2_api_35",
+  "image": "INTERNAL_REGISTRY/android-emulator:api35-pixel2",
+  "ttlSeconds": 3600,
+  "expose": {
+    "adb": true,
+    "webrtc": false
+  },
+  "resources": {
+    "cpu": "2",
+    "memory": "4Gi"
+  },
+  "metadata": {
+    "owner": "qa-team",
+    "jobId": "ci-12345"
+  }
+}

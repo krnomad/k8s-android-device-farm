@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Android Device Farm PoC Visual Summary</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --surface-2: #eef1f5;
+        --line: #d9dee7;
+        --text: #17202a;
+        --muted: #607086;
+        --accent: #147d64;
+        --warn: #8b6508;
+        --dark: #111820;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+        letter-spacing: 0;
+      }
+
+      .page {
+        display: grid;
+        gap: 28px;
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 34px 24px 56px;
+      }
+
+      header {
+        display: grid;
+        gap: 12px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        max-width: 900px;
+        font-size: clamp(34px, 5vw, 64px);
+        line-height: 1.02;
+      }
+
+      .lead {
+        max-width: 840px;
+        color: var(--muted);
+        font-size: 18px;
+        line-height: 1.55;
+      }
+
+      .hero-diagram {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+
+      .hero-diagram img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--line);
+      }
+
+      .summary-grid > section {
+        min-height: 150px;
+        padding: 18px;
+        background: var(--surface);
+      }
+
+      .summary-grid h2 {
+        margin-bottom: 8px;
+        font-size: 15px;
+      }
+
+      .summary-grid p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .section {
+        display: grid;
+        gap: 14px;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .section-heading h2 {
+        font-size: 26px;
+      }
+
+      .section-heading p {
+        max-width: 620px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .timeline {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .phase {
+        display: grid;
+        align-content: start;
+        min-height: 178px;
+        gap: 9px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+
+      .phase strong {
+        font-size: 20px;
+      }
+
+      .phase span {
+        display: inline-flex;
+        width: fit-content;
+        min-height: 24px;
+        align-items: center;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .phase.done span {
+        background: #e2f3ee;
+        color: var(--accent);
+      }
+
+      .phase.plan span {
+        background: #f8eed4;
+        color: var(--warn);
+      }
+
+      .phase p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .path {
+        display: grid;
+        gap: 14px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+
+      .path h3 {
+        font-size: 18px;
+      }
+
+      .flow {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .flow li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 34px;
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+      }
+
+      .flow li::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--accent);
+        flex: 0 0 auto;
+      }
+
+      .artifact-table {
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+
+      table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 13px 14px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      th {
+        background: #fbfcfd;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+      }
+
+      .callout {
+        display: grid;
+        gap: 8px;
+        padding: 18px;
+        border-left: 4px solid var(--accent);
+        background: var(--surface);
+      }
+
+      .callout p {
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      @media (max-width: 980px) {
+        .summary-grid,
+        .timeline,
+        .compare {
+          grid-template-columns: 1fr;
+        }
+
+        .section-heading {
+          align-items: start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="eyebrow">Device Farm PoC / M1-M6 + M3+</p>
+        <h1>Kubernetes 기반 Android Device Farm 작업 요약</h1>
+        <p class="lead">
+          현재 산출물은 production 구조를 우선으로 설계하고, Mac mini + minikube는 이를 검증하기 위한 local adapter로 사용한다.
+          M3+는 LoadBalancer를 사용할 수 없는 production 환경을 대비한 NodePort fallback 계획이다.
+        </p>
+      </header>
+
+      <section class="hero-diagram" aria-label="Architecture diagram">
+        <img src="assets/device-farm-architecture.svg" alt="Device farm architecture diagram" />
+      </section>
+
+      <section class="summary-grid" aria-label="High level summary">
+        <section>
+          <h2>Production Target</h2>
+          <p>Linux/KVM worker에서 Android emulator가 Pod 내부에 뜨고, sidecar가 localhost adbd를 외부 Service로 노출한다.</p>
+        </section>
+        <section>
+          <h2>Local Adapter</h2>
+          <p>Mac/minikube에서는 emulator가 host에서 실행되고, CRD-created sidecar가 `host.minikube.internal`로 연결한다.</p>
+        </section>
+        <section>
+          <h2>Backend Contract</h2>
+          <p>FastAPI backend는 `AndroidDevice` CR을 만들고 status에서 `adb.connect` 명령을 반환한다.</p>
+        </section>
+        <section>
+          <h2>M3+ Plan</h2>
+          <p>LoadBalancer가 불가능한 production 환경에서는 NodePort로 `<node-ip>:<nodePort>` endpoint를 제공한다.</p>
+        </section>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>Phase Timeline</h2>
+          <p>M1~M6는 구현 완료된 흐름이고, M3+는 구현 전 계획 문서로만 정리된 상태다.</p>
+        </div>
+        <div class="timeline">
+          <article class="phase done">
+            <strong>M1</strong>
+            <span>Done</span>
+            <p>Mac local runtime 운영 스크립트와 점검 절차를 만들었다.</p>
+          </article>
+          <article class="phase done">
+            <strong>M2</strong>
+            <span>Done</span>
+            <p>StatefulSet + Service + sidecar production manifest shape를 검증했다.</p>
+          </article>
+          <article class="phase done">
+            <strong>M3</strong>
+            <span>Done</span>
+            <p>`AndroidDevice` CRD와 kopf controller로 Service/StatefulSet을 생성한다.</p>
+          </article>
+          <article class="phase done">
+            <strong>M4</strong>
+            <span>Done</span>
+            <p>OpenAPI, runtime profile, error model, sample payload를 정의했다.</p>
+          </article>
+          <article class="phase done">
+            <strong>M5</strong>
+            <span>Done</span>
+            <p>FastAPI backend가 CR 생성/조회/삭제와 `adb.connect` 반환을 수행한다.</p>
+          </article>
+          <article class="phase done">
+            <strong>M6</strong>
+            <span>Done</span>
+            <p>브라우저 UI에서 profile/image 선택 후 device를 생성할 수 있다.</p>
+          </article>
+          <article class="phase plan">
+            <strong>M3+</strong>
+            <span>Plan</span>
+            <p>NodePort fallback을 설계했다. 구현은 아직 진행하지 않았다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>Production vs Local Path</h2>
+          <p>검증 경로와 목표 production 경로는 동일한 API/CRD 모델을 공유하지만 runtime endpoint만 다르다.</p>
+        </div>
+        <div class="compare">
+          <article class="path">
+            <h3>Production Preferred</h3>
+            <ol class="flow">
+              <li>Backend POST /v1/devices</li>
+              <li>AndroidDevice CR</li>
+              <li>StatefulSet + LoadBalancer Service</li>
+              <li>adb-sidecar :15555</li>
+              <li>same-Pod adbd 127.0.0.1:5555</li>
+              <li>adb connect &lt;lb-ip&gt;:5555</li>
+            </ol>
+          </article>
+          <article class="path">
+            <h3>Mac/minikube Current</h3>
+            <ol class="flow">
+              <li>Backend GET /v1/devices/emulator-001</li>
+              <li>AndroidDevice runtime external-adbd</li>
+              <li>minikube LoadBalancer :25556</li>
+              <li>sidecar → host.minikube.internal:15555</li>
+              <li>Mac host emulator adbd</li>
+              <li>adb connect 192.168.219.127:5555</li>
+            </ol>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>Artifacts</h2>
+          <p>현재 Codex 작업의 주요 산출물과 역할이다.</p>
+        </div>
+        <div class="artifact-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Files</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CRD / Controller</td>
+                <td><code>crds/androiddevices.devicefarm.ai.yaml</code><br /><code>controller/operator.py</code></td>
+                <td>AndroidDevice CR을 StatefulSet/Service와 endpoint status로 reconcile한다.</td>
+              </tr>
+              <tr>
+                <td>Backend</td>
+                <td><code>backend/app.py</code><br /><code>backend/k8s.py</code><br /><code>api/openapi.json</code></td>
+                <td>Device lifecycle API와 connection response를 제공한다.</td>
+              </tr>
+              <tr>
+                <td>Runtime Profiles</td>
+                <td><code>config/runtime-profiles.json</code></td>
+                <td>Production QEMU image와 local adapter image allowlist를 정의한다.</td>
+              </tr>
+              <tr>
+                <td>UI</td>
+                <td><code>frontend/static/index.html</code><br /><code>frontend/static/app.js</code></td>
+                <td>브라우저에서 emulator image 선택, device 생성, ADB 명령 복사를 제공한다.</td>
+              </tr>
+              <tr>
+                <td>M3+ Plan</td>
+                <td><code>doc/m3-plus-nodeport-fallback-plan.md</code><br /><code>prompts/m3-plus-nodeport-implementation-prompt.md</code></td>
+                <td>LoadBalancer 미사용 환경을 위한 NodePort fallback 구현 계획과 Codex 작업 지시문이다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="callout">
+        <h2>Current QA Snapshot</h2>
+        <p>
+          M5/M6 QA는 통과했다. 현재 backend는 <code>http://127.0.0.1:8080</code>에서 UI와 API를 제공하며,
+          <code>emulator-001</code>은 <code>Ready</code> 상태로 <code>adb connect 192.168.219.127:5555</code>를 반환한다.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

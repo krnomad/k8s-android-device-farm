@@ -1,0 +1,84 @@
+{
+  "emulatorImages": [
+    {
+      "name": "API 35 Pixel 2",
+      "image": "INTERNAL_REGISTRY/android-emulator:api35-pixel2",
+      "runtime": "qemu",
+      "description": "Production Linux/KVM QEMU image"
+    },
+    {
+      "name": "API 34 Pixel 6",
+      "image": "INTERNAL_REGISTRY/android-emulator:api34-pixel6",
+      "runtime": "qemu",
+      "description": "Production Linux/KVM QEMU image"
+    },
+    {
+      "name": "Mac host emulator adapter",
+      "image": "alpine:3.20",
+      "runtime": "external-adbd",
+      "description": "Local Mac/minikube validation adapter"
+    }
+  ],
+  "profiles": [
+    {
+      "name": "pixel_2_api_35",
+      "runtime": "qemu",
+      "description": "Production QEMU Android emulator profile for Linux/KVM workers.",
+      "image": "INTERNAL_REGISTRY/android-emulator:api35-pixel2",
+      "adbPort": 5555,
+      "sidecarPort": 15555,
+      "expose": {
+        "type": "LoadBalancer",
+        "port": 5555
+      },
+      "defaultResources": {
+        "requests": {
+          "cpu": "2",
+          "memory": "4Gi"
+        },
+        "limits": {
+          "cpu": "4",
+          "memory": "6Gi"
+        }
+      },
+      "nodeSelector": {
+        "device-farm.ai/kvm": "true"
+      },
+      "security": {
+        "requiresKvm": true,
+        "allowPrivileged": false,
+        "devices": [
+          "/dev/kvm"
+        ]
+      }
+    },
+    {
+      "name": "mac_host_emulator",
+      "runtime": "external-adbd",
+      "description": "Local Mac/minikube adapter profile. Not for production.",
+      "image": "alpine:3.20",
+      "adbPort": 5555,
+      "sidecarPort": 15555,
+      "expose": {
+        "type": "LoadBalancer",
+        "port": 25556,
+        "externalPort": 5555
+      },
+      "upstream": {
+        "host": "host.minikube.internal",
+        "port": 15555
+      },
+      "defaultResources": {
+        "requests": {
+          "cpu": "100m",
+          "memory": "64Mi"
+        },
+        "limits": {
+          "cpu": "500m",
+          "memory": "256Mi"
+        }
+      },
+      "localOnly": true
+    }
+  ]
+}

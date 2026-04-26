@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Android Device Farm</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Device farm navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">DF</div>
+          <div>
+            <h1>Device Farm</h1>
+            <p>Android emulator control plane</p>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a href="#devices" class="nav-link active">Devices</a>
+          <a href="#create" class="nav-link">Create</a>
+          <a href="#runtime" class="nav-link">Runtime</a>
+        </nav>
+
+        <div class="environment">
+          <span class="label">Backend</span>
+          <strong id="backend-status">Checking</strong>
+          <span id="backend-url">127.0.0.1:8080</span>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">M6 MVP</p>
+            <h2>Emulator Devices</h2>
+          </div>
+          <div class="actions">
+            <button id="refresh-button" class="icon-button" type="button" title="Refresh devices" aria-label="Refresh devices">
+              <span aria-hidden="true">↻</span>
+            </button>
+            <button id="open-create-button" class="primary-button" type="button">Create Device</button>
+          </div>
+        </header>
+
+        <section class="status-strip" aria-label="Summary">
+          <div>
+            <span class="metric" id="total-devices">0</span>
+            <span class="metric-label">Total</span>
+          </div>
+          <div>
+            <span class="metric" id="ready-devices">0</span>
+            <span class="metric-label">Ready</span>
+          </div>
+          <div>
+            <span class="metric" id="active-profile">-</span>
+            <span class="metric-label">Selected profile</span>
+          </div>
+        </section>
+
+        <section id="devices" class="section">
+          <div class="section-heading">
+            <div>
+              <h3>Devices</h3>
+              <p>Provisioned Android endpoints from the backend API.</p>
+            </div>
+            <span id="last-updated" class="muted">Not updated</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Device</th>
+                  <th>Phase</th>
+                  <th>Runtime</th>
+                  <th>Image</th>
+                  <th>ADB</th>
+                  <th>Created</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="device-rows"></tbody>
+            </table>
+          </div>
+          <div id="empty-state" class="empty-state" hidden>No devices found.</div>
+        </section>
+
+        <section id="create" class="section create-layout">
+          <form id="create-form" class="create-form">
+            <div class="section-heading">
+              <div>
+                <h3>Create Device</h3>
+                <p>Select a runtime profile and an allowlisted emulator image.</p>
+              </div>
+            </div>
+
+            <label>
+              <span>Runtime profile</span>
+              <select id="profile-select" name="profile" required></select>
+            </label>
+
+            <label>
+              <span>Emulator image</span>
+              <select id="image-select" name="image" required></select>
+            </label>
+
+            <div class="field-row">
+              <label>
+                <span>TTL seconds</span>
+                <input id="ttl-input" name="ttlSeconds" type="number" min="60" max="86400" value="3600" />
+              </label>
+              <label>
+                <span>Owner</span>
+                <input id="owner-input" name="owner" type="text" value="local-poc" />
+              </label>
+            </div>
+
+            <label>
+              <span>Job ID</span>
+              <input id="job-input" name="jobId" type="text" value="m6-ui" />
+            </label>
+
+            <button id="create-submit" class="primary-button" type="submit">Create Device</button>
+          </form>
+
+          <aside id="runtime" class="runtime-panel">
+            <h3>Runtime Selection</h3>
+            <dl>
+              <div>
+                <dt>Runtime</dt>
+                <dd id="runtime-value">-</dd>
+              </div>
+              <div>
+                <dt>Image</dt>
+                <dd id="image-value">-</dd>
+              </div>
+              <div>
+                <dt>Resources</dt>
+                <dd id="resource-value">-</dd>
+              </div>
+            </dl>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

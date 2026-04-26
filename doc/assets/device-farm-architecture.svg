@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="title desc">
+  <title id="title">Kubernetes Android Device Farm Architecture</title>
+  <desc id="desc">Production and local validation paths for the Android device farm PoC.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f6f7f9; }
+      .ink { fill: #17202a; }
+      .muted { fill: #607086; }
+      .panel { fill: #ffffff; stroke: #d9dee7; stroke-width: 1.5; }
+      .dark { fill: #111820; }
+      .darkText { fill: #f6f7f9; }
+      .accent { fill: #147d64; }
+      .accentSoft { fill: #e2f3ee; stroke: #94cdbd; stroke-width: 1.2; }
+      .warnSoft { fill: #f8eed4; stroke: #ddc06f; stroke-width: 1.2; }
+      .line { stroke: #526174; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+      .lineAccent { stroke: #147d64; stroke-width: 2.6; fill: none; marker-end: url(#arrowAccent); }
+      .dash { stroke-dasharray: 7 7; }
+      .label { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #17202a; }
+      .small { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #607086; }
+      .mono { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #17202a; }
+      .title { font: 800 30px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #17202a; }
+      .subtitle { font: 500 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #607086; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#526174" />
+    </marker>
+    <marker id="arrowAccent" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#147d64" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1280" height="760" />
+  <text class="title" x="52" y="58">Android Device Farm PoC</text>
+  <text class="subtitle" x="52" y="84">Production-first architecture with Mac/minikube validation adapters</text>
+
+  <rect class="dark" x="52" y="120" width="190" height="86" rx="10" />
+  <text class="darkText" x="78" y="154" style="font:800 16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">Client / CI</text>
+  <text class="darkText" x="78" y="180" style="font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">adb connect ...</text>
+
+  <rect class="panel" x="316" y="112" width="206" height="102" rx="10" />
+  <text class="label" x="344" y="146">M5 Backend API</text>
+  <text class="small" x="344" y="170">FastAPI provisioning layer</text>
+  <text class="mono" x="344" y="194">POST /v1/devices</text>
+
+  <rect class="panel" x="592" y="112" width="206" height="102" rx="10" />
+  <text class="label" x="620" y="146">M3 Controller</text>
+  <text class="small" x="620" y="170">kopf reconciler</text>
+  <text class="mono" x="620" y="194">AndroidDevice CR</text>
+
+  <rect class="panel" x="870" y="112" width="250" height="102" rx="10" />
+  <text class="label" x="898" y="146">Kubernetes Resources</text>
+  <text class="small" x="898" y="170">StatefulSet + Service</text>
+  <text class="mono" x="898" y="194">status.adbEndpoint</text>
+
+  <path class="lineAccent" d="M242 163 H306" />
+  <path class="lineAccent" d="M522 163 H582" />
+  <path class="lineAccent" d="M798 163 H860" />
+
+  <rect class="accentSoft" x="318" y="270" width="342" height="176" rx="12" />
+  <text class="label" x="346" y="306">Production Runtime Path</text>
+  <text class="small" x="346" y="330">Linux/KVM worker, Pod-contained Android emulator</text>
+  <rect class="panel" x="346" y="354" width="122" height="56" rx="8" />
+  <text class="mono" x="370" y="386">Service</text>
+  <rect class="panel" x="502" y="354" width="122" height="56" rx="8" />
+  <text class="mono" x="522" y="386">sidecar</text>
+  <path class="lineAccent" d="M468 382 H492" />
+  <text class="mono" x="356" y="432">LoadBalancer :5555</text>
+  <text class="mono" x="510" y="432">0.0.0.0:15555</text>
+
+  <rect class="accentSoft" x="720" y="270" width="342" height="176" rx="12" />
+  <text class="label" x="748" y="306">Same-Pod Localhost Contract</text>
+  <text class="small" x="748" y="330">The sidecar reaches adbd through Pod-local loopback</text>
+  <rect class="panel" x="750" y="354" width="122" height="56" rx="8" />
+  <text class="mono" x="774" y="386">sidecar</text>
+  <rect class="panel" x="904" y="354" width="122" height="56" rx="8" />
+  <text class="mono" x="924" y="386">emulator</text>
+  <path class="lineAccent" d="M872 382 H894" />
+  <text class="mono" x="742" y="432">TCP:127.0.0.1:5555</text>
+  <text class="mono" x="908" y="432">adbd localhost</text>
+
+  <rect class="warnSoft" x="318" y="500" width="342" height="150" rx="12" />
+  <text class="label" x="346" y="536">Mac/minikube Adapter</text>
+  <text class="small" x="346" y="560">Validation path, not production runtime</text>
+  <text class="mono" x="346" y="590">MacBook → 192.168.219.127:5555</text>
+  <text class="mono" x="346" y="616">minikube tunnel → Service :25556</text>
+  <text class="mono" x="346" y="642">sidecar → host.minikube.internal:15555</text>
+
+  <rect class="warnSoft" x="720" y="500" width="342" height="150" rx="12" />
+  <text class="label" x="748" y="536">M3+ Planned Fallback</text>
+  <text class="small" x="748" y="560">For production clusters without LoadBalancer support</text>
+  <text class="mono" x="748" y="590">NodePort Service</text>
+  <text class="mono" x="748" y="616">adb connect &lt;node-ip&gt;:&lt;nodePort&gt;</text>
+  <text class="mono" x="748" y="642">status.serviceNodePort</text>
+
+  <path class="line dash" d="M994 214 V260" />
+  <path class="line dash" d="M994 446 V490" />
+  <path class="line dash" d="M489 446 V490" />
+
+  <rect class="panel" x="52" y="270" width="190" height="380" rx="12" />
+  <text class="label" x="78" y="306">Phase Outputs</text>
+  <text class="mono" x="78" y="342">M1 operations</text>
+  <text class="small" x="78" y="362">runtime scripts</text>
+  <text class="mono" x="78" y="402">M2 manifests</text>
+  <text class="small" x="78" y="422">StatefulSet + sidecar</text>
+  <text class="mono" x="78" y="462">M3 CRD</text>
+  <text class="small" x="78" y="482">AndroidDevice</text>
+  <text class="mono" x="78" y="522">M4 contract</text>
+  <text class="small" x="78" y="542">OpenAPI + profiles</text>
+  <text class="mono" x="78" y="582">M5 backend</text>
+  <text class="small" x="78" y="602">FastAPI API</text>
+  <text class="mono" x="78" y="642">M6 UI</text>
+  <text class="small" x="78" y="662">browser console</text>
+</svg>

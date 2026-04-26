@@ -1,0 +1,27 @@
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local virtual environments
+.venv/
+.venv-*/
+venv/
+
+# Local logs and runtime output
+*.log
+*.pid
+
+# Local editor files
+.idea/
+.vscode/
+
+# Node/transient frontend dependencies if introduced later
+node_modules/
+dist/
+build/

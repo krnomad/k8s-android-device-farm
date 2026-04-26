@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: android-emulator-001-headless
+  namespace: device-farm-m2
+  labels:
+    app: android-emulator
+    device-farm.ai/device-id: android-emulator-001
+spec:
+  clusterIP: None
+  selector:
+    app: android-emulator
+    device-farm.ai/device-id: android-emulator-001
+  ports:
+    - name: adb
+      protocol: TCP
+      port: 5555
+      targetPort: adb-proxy
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: android-emulator-001
+  namespace: device-farm-m2
+  labels:
+    app: android-emulator
+    device-farm.ai/device-id: android-emulator-001
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app: android-emulator
+    device-farm.ai/device-id: android-emulator-001
+  ports:
+    - name: adb
+      protocol: TCP
+      port: 5555
+      targetPort: adb-proxy
